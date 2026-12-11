@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>City Health Clinic - Book an Appointment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1f2937; font-size: 15px; line-height: 1.5; }
+  .app { max-width: 960px; margin: 0 auto; padding: 20px; }
+  header { background: #0f766e; color: #fff; padding: 22px 26px; border-radius: 10px 10px 0 0; }
+  header h1 { font-size: 22px; margin-bottom: 4px; }
+  header p { font-size: 13px; opacity: .85; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; overflow-x: auto; }
+  .tab { padding: 13px 20px; cursor: pointer; border-bottom: 2px solid transparent; font-weight: 600; color: #6b7280; white-space: nowrap; font-size: 14px; }
+  .tab.active { color: #0f766e; border-bottom-color: #0f766e; }
+  .panel { display: none; background: #fff; padding: 26px; border-radius: 0 0 10px 10px; }
+  .panel.active { display: block; }
+  h3 { font-size: 16px; color: #0f766e; margin: 22px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #f0f0f0; }
+  h3:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+  input, textarea, select { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; font-family: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #0f766e; }
+  textarea { resize: vertical; min-height: 60px; }
+  .field { margin-bottom: 13px; }
+  button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 18px; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .btn-primary { background: #0f766e; color: #fff; }
+  .btn-primary:hover { background: #0b5f58; }
+  .btn-ghost { background: #eef2f5; color: #374151; }
+  .btn-ghost:hover { background: #e2e8ee; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .service-card { border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; cursor: pointer; transition: .15s; }
+  .service-card:hover { border-color: #0f766e; }
+  .service-card.selected { border-color: #0f766e; background: #f0fdfa; }
+  .service-card h4 { font-size: 16px; color: #0f766e; margin-bottom: 4px; }
+  .service-card .meta { font-size: 13px; color: #6b7280; }
+  .service-card .price { font-weight: 700; color: #1f2937; margin-top: 8px; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
+  .slot { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 600; background: #fff; }
+  .slot:hover { border-color: #0f766e; }
+  .slot.selected { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .slot.booked { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; text-decoration: line-through; }
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 140px; padding: 10px; border-radius: 6px; background: #f3f4f6; font-size: 13px; color: #6b7280; font-weight: 600; text-align: center; }
+  .step.active { background: #0f766e; color: #fff; }
+  .step.done { background: #ccfbf1; color: #0f766e; }
+  .summary { border: 1px solid #e5e7eb; border-radius: 8px; padding: 18px; background: #f9fafb; }
+  .summary .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+  .summary .row b { color: #0f766e; }
+  .hours-table { width: 100%; border-collapse: collapse; }
+  .hours-table td { padding: 8px 6px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .hours-table td:first-child { width: 130px; font-weight: 600; }
+  .hours-table input[type="time"] { width: 130px; }
+  .booking-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .booking-item .info { font-size: 14px; }
+  .booking-item .info b { color: #0f766e; }
+  .empty { text-align: center; color: #9ca3af; padding: 30px; font-size: 14px; }
+  .hint { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .error-box { background: #fef2f2; color: #b91c1c; padding: 16px; border-radius: 8px; margin: 16px 0; font-size: 13px; }
+  .hidden { display: none !important; }
+  @media (max-width: 700px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    .app { padding: 10px; }
+    .panel { padding: 18px; }
+    .steps { flex-direction: column; }
+  }
+  @media print {
+    body { background: #fff; }
+    header, .tabs, .panel:not(#panel-confirm), .no-print { display: none !important; }
+    #panel-confirm { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="bizName">City Health Clinic</h1>
+    <p>Book your appointment online — choose a service, pick a time, done.</p>
+  </header>
+
+  <div id="errorBox"></div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="book">Book Appointment</div>
+    <div class="tab" data-tab="confirm">Confirmation</div>
+    <div class="tab" data-tab="bookings">My Bookings</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- ============ BOOK ============ -->
+  <div class="panel active" id="panel-book">
+    <div class="steps">
+      <div class="step active" id="step1">1. Choose Service</div>
+      <div class="step" id="step2">2. Pick Date &amp; Time</div>
+      <div class="step" id="step3">3. Your Details</div>
+    </div>
+
+    <div id="section-service">
+      <h3>Available Services</h3>
+      <div class="services" id="serviceList"></div>
+    </div>
+
+    <div id="section-datetime" class="hidden">
+      <h3>Choose a Date</h3>
+      <div class="field" style="max-width:260px">
+        <label>Date</label>
+        <input type="date" id="bookDate" onchange="renderSlots()">
+      </div>
+      <h3>Available Time Slots</h3>
+      <p class="hint" id="slotHint">Select a date first.</p>
+      <div class="slots" id="slotList"></div>
+    </div>
+
+    <div id="section-details" class="hidden">
+      <h3>Your Details</h3>
+      <div class="grid">
+        <div class="field"><label>Full Name *</label><input id="custName" placeholder="Your name"></div>
+        <div class="field"><label>Email *</label><input id="custEmail" placeholder="you@email.com"></div>
+        <div class="field"><label>Phone *</label><input id="custPhone" placeholder="+91 98765 43210"></div>
+        <div class="field"><label>Notes (optional)</label><input id="custNotes" placeholder="Anything we should know?"></div>
+      </div>
+      <div class="summary" style="margin-top:14px">
+        <div class="row"><span>Service</span><b id="sumService">-</b></div>
+        <div class="row"><span>Date</span><b id="sumDate">-</b></div>
+        <div class="row"><span>Time</span><b id="sumTime">-</b></div>
+        <div class="row"><span>Price</span><b id="sumPrice">-</b></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+        <button class="btn-ghost" onclick="resetBooking()">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONFIRM ============ -->
+  <div class="panel" id="panel-confirm">
+    <div id="confirmContent"></div>
+    <div class="toolbar no-print">
+      <button class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
+      <button class="btn-ghost" onclick="switchTab('book')">Book Another</button>
+    </div>
+  </div>
+
+  <!-- ============ BOOKINGS ============ -->
+  <div class="panel" id="panel-bookings">
+    <h3>All Bookings</h3>
+    <div id="bookingList"></div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="panel" id="panel-settings">
+    <h3>Business Info</h3>
+    <div class="grid">
+      <div class="field"><label>Business Name</label><input id="setBizName"></div>
+      <div class="field"><label>Currency</label>
+        <select id="setCurrency">
+          <option value="INR">INR (₹)</option>
+          <option value="IDR">IDR (Rp)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>Weekly Working Hours</h3>
+    <p class="hint" style="margin-bottom:10px">Uncheck a day to mark it closed. Slots are generated automatically from these hours and each service's duration.</p>
+    <table class="hours-table" id="hoursTable"></table>
+
+    <h3>Services</h3>
+    <p class="hint" style="margin-bottom:10px">Format: Name | Duration (minutes) | Price. One service per line.</p>
+    <textarea id="setServices" rows="6" style="font-family:monospace"></textarea>
+
+    <div class="toolbar">
+      <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+      <button class="btn-ghost" onclick="resetAll()">Reset All Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onerror = function(msg, url, line) {
+  const box = document.getElementById('errorBox');
+  if (box) box.innerHTML = '<div class="error-box">Error: ' + msg + ' (line ' + line + '). Please refresh.</div>';
+};
+
+// ============ DEFAULT DATA ============
+const LS_SETTINGS = 'booking_settings_v1';
+const LS_BOOKINGS = 'booking_list_v1';
+
+const DEFAULT_SETTINGS = {
+  bizName: 'City Health Clinic',
+  currency: 'INR',
+  hours: {
+    mon: { open: '09:00', close: '17:00', closed: false },
+    tue: { open: '09:00', close: '17:00', closed: false },
+    wed: { open: '09:00', close: '17:00', closed: false },
+    thu: { open: '09:00', close: '17:00', closed: false },
+    fri: { open: '09:00', close: '17:00', closed: false },
+    sat: { open: '09:00', close: '13:00', closed: false },
+    sun: { open: '09:00', close: '17:00', closed: true }
+  },
+  services: [
+    { name: 'General Consultation', duration: 30, price: 500 },
+    { name: 'Physiotherapy Session', duration: 60, price: 900 },
+    { name: 'Full Health Checkup', duration: 45, price: 1200 }
+  ]
+};
+
+const DAYS = [
+  { key: 'mon', label: 'Monday' },
+  { key: 'tue', label: 'Tuesday' },
+  { key: 'wed', label: 'Wednesday' },
+  { key: 'thu', label: 'Thursday' },
+  { key: 'fri', label: 'Friday' },
+  { key: 'sat', label: 'Saturday' },
+  { key: 'sun', label: 'Sunday' }
+];
+
+// ============ STATE ============
+let settings = null;
+let bookings = [];
+let selectedService = null;
+let selectedDate = '';
+let selectedTime = '';
+
+// ============ UTILS ============
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+}
+function saveSettingsToStorage() {
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+}
+function loadBookings() {
+  try {
+    const raw = localStorage.getItem(LS_BOOKINGS);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return [];
+}
+function saveBookingsToStorage() {
+  localStorage.setItem(LS_BOOKINGS, JSON.stringify(bookings));
+}
+function fmtMoney(n) {
+  const cur = settings.currency;
+  const num = Number(n) || 0;
+  if (cur === 'USD') return '$ ' + num.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  if (cur === 'INR') return '₹ ' + num.toLocaleString('en-IN', {maximumFractionDigits:0});
+  return 'Rp ' + num.toLocaleString('id-ID', {maximumFractionDigits:0});
+}
+function fmtDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function dayKey(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return ['sun','mon','tue','wed','thu','fri','sat'][d.getDay()];
+}
+function timeToMin(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function minToTime(m) {
+  const h = Math.floor(m / 60), mm = m % 60;
+  return String(h).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ============ INIT ============
+window.addEventListener('load', function() {
+  try {
+    settings = loadSettings();
+    bookings = loadBookings();
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => switchTab(t.dataset.tab));
+    });
+
+    renderServices();
+    renderSettingsForm();
+    document.getElementById('bookDate').min = todayISO();
+    document.getElementById('bizName').textContent = settings.bizName;
+    renderBookings();
+  } catch (err) {
+    document.getElementById('errorBox').innerHTML = '<div class="error-box">Failed to initialise: ' + err.message + '</div>';
+  }
+});
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'bookings') renderBookings();
+}
+
+// ============ STEP FLOW ============
+function updateSteps() {
+  const s1 = document.getElementById('step1');
+  const s2 = document.getElementById('step2');
+  const s3 = document.getElementById('step3');
+  s1.className = 'step done';
+  if (!selectedService) { s1.className = 'step active'; s2.className = 'step'; s3.className = 'step'; return; }
+  s2.className = selectedTime ? 'step done' : 'step active';
+  s3.className = selectedTime ? 'step active' : 'step';
+}
+
+// ============ SERVICES ============
+function renderServices() {
+  const el = document.getElementById('serviceList');
+  el.innerHTML = settings.services.map((s, i) => `
+    <div class="service-card ${selectedService && selectedService.name === s.name ? 'selected' : ''}" onclick="pickService(${i})">
+      <h4>${esc(s.name)}</h4>
+      <div class="meta">${s.duration} minutes</div>
+      <div class="price">${fmtMoney(s.price)}</div>
+    </div>
+  `).join('');
+}
+
+function pickService(i) {
+  selectedService = settings.services[i];
+  selectedDate = '';
+  selectedTime = '';
+  renderServices();
+  document.getElementById('section-datetime').classList.remove('hidden');
+  document.getElementById('section-details').classList.add('hidden');
+  document.getElementById('bookDate').value = '';
+  document.getElementById('slotList').innerHTML = '';
+  document.getElementById('slotHint').textContent = 'Select a date first.';
+  updateSteps();
+  document.getElementById('section-datetime').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ============ SLOTS ============
+function renderSlots() {
+  selectedDate = document.getElementById('bookDate').value;
+  selectedTime = '';
+  const slotList = document.getElementById('slotList');
+  const hint = document.getElementById('slotHint');
+
+  if (!selectedDate) { slotList.innerHTML = ''; hint.textContent = 'Select a date first.'; updateSteps(); return; }
+
+  const key = dayKey(selectedDate);
+  const day = settings.hours[key];
+  if (!day || day.closed) {
+    slotList.innerHTML = '';
+    hint.textContent = 'We are closed on this day. Please choose another date.';
+    updateSteps();
+    return;
+  }
+
+  const openMin = timeToMin(day.open);
+  const closeMin = timeToMin(day.close);
+  const dur = selectedService ? selectedService.duration : 30;
+  const slots = [];
+  for (let t = openMin; t + dur <= closeMin; t += dur) {
+    slots.push(minToTime(t));
+  }
+
+  if (!slots.length) { slotList.innerHTML = ''; hint.textContent = 'No slots available on this day.'; updateSteps(); return; }
+
+  // booked slots for this date (any service, overlapping block)
+  const bookedTimes = bookings.filter(b => b.date === selectedDate).map(b => b.time);
+
+  hint.textContent = 'Available slots for ' + fmtDate(selectedDate) + ':';
+  slotList.innerHTML = slots.map(t => {
+    const isBooked = bookedTimes.includes(t);
+    return `<div class="slot ${isBooked ? 'booked' : ''}" ${isBooked ? '' : `onclick="pickSlot('${t}')"`}>${t}</div>`;
+  }).join('');
+  updateSteps();
+}
+
+function pickSlot(t) {
+  selectedTime = t;
+  document.querySelectorAll('#slotList .slot').forEach(el => {
+    el.classList.toggle('selected', el.textContent === t);
+  });
+  document.getElementById('section-details').classList.remove('hidden');
+  document.getElementById('sumService').textContent = selectedService.name;
+  document.getElementById('sumDate').textContent = fmtDate(selectedDate);
+  document.getElementById('sumTime').textContent = t;
+  document.getElementById('sumPrice').textContent = fmtMoney(selectedService.price);
+  updateSteps();
+  document.getElementById('section-details').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ============ CONFIRM ============
+function confirmBooking() {
+  const name = document.getElementById('custName').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const notes = document.getElementById('custNotes').value.trim();
+
+  if (!name || !email || !phone) { alert('Please fill in name, email, and phone.'); return; }
+  if (!selectedService || !selectedDate || !selectedTime) { alert('Please complete the booking steps.'); return; }
+
+  const booking = {
+    id: 'BK' + Date.now(),
+    service: selectedService.name,
+    duration: selectedService.duration,
+    price: selectedService.price,
+    date: selectedDate,
+    time: selectedTime,
+    name, email, phone, notes,
+    createdAt: new Date().toISOString()
+  };
+
+  bookings.push(booking);
+  saveBookingsToStorage();
+  renderBookings();
+  renderConfirm(booking);
+  switchTab('confirm');
+}
+
+function renderConfirm(b) {
+  document.getElementById('confirmContent').innerHTML = `
+    <div style="text-align:center;padding:10px 0 20px">
+      <div style="font-size:48px;color:#0f766e">&#10003;</div>
+      <h2 style="color:#0f766e;margin:8px 0">Booking Confirmed</h2>
+      <p style="color:#6b7280">Your appointment has been recorded.</p>
+    </div>
+    <div class="summary">
+      <div class="row"><span>Booking ID</span><b>${esc(b.id)}</b></div>
+      <div class="row"><span>Service</span><b>${esc(b.service)}</b></div>
+      <div class="row"><span>Date</span><b>${fmtDate(b.date)}</b></div>
+      <div class="row"><span>Time</span><b>${esc(b.time)}</b></div>
+      <div class="row"><span>Duration</span><b>${b.duration} minutes</b></div>
+      <div class="row"><span>Price</span><b>${fmtMoney(b.price)}</b></div>
+      <div class="row"><span>Name</span><b>${esc(b.name)}</b></div>
+      <div class="row"><span>Email</span><b>${esc(b.email)}</b></div>
+      <div class="row"><span>Phone</span><b>${esc(b.phone)}</b></div>
+      ${b.notes ? `<div class="row"><span>Notes</span><b>${esc(b.notes)}</b></div>` : ''}
+    </div>
+    <p class="hint" style="margin-top:14px">Please arrive 10 minutes before your appointment. To reschedule, contact us directly.</p>
+  `;
+}
+
+function resetBooking() {
+  selectedService = null;
+  selectedDate = '';
+  selectedTime = '';
+  document.getElementById('bookDate').value = '';
+  document.getElementById('slotList').innerHTML = '';
+  document.getElementById('custName').value = '';
+  document.getElementById('custEmail').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('custNotes').value = '';
+  document.getElementById('section-datetime').classList.add('hidden');
+  document.getElementById('section-details').classList.add('hidden');
+  renderServices();
+  updateSteps();
+}
+
+// ============ BOOKINGS LIST ============
+function renderBookings() {
+  const el = document.getElementById('bookingList');
+  if (!bookings.length) { el.innerHTML = '<div class="empty">No bookings yet.</div>'; return; }
+  el.innerHTML = bookings.slice().reverse().map((b, idx) => {
+    const realIdx = bookings.length - 1 - idx;
+    return `
+    <div class="booking-item">
+      <div class="info">
+        <b>${esc(b.service)}</b> — ${fmtDate(b.date)} at ${esc(b.time)}<br>
+        <span style="color:#6b7280">${esc(b.name)} · ${esc(b.email)} · ${esc(b.phone)}</span>
+      </div>
+      <button class="btn-danger btn-sm" onclick="deleteBooking(${realIdx})">Cancel</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteBooking(i) {
+  if (!confirm('Cancel this booking?')) return;
+  bookings.splice(i, 1);
+  saveBookingsToStorage();
+  renderBookings();
+}
+
+// ============ SETTINGS UI ============
+function renderSettingsForm() {
+  document.getElementById('setBizName').value = settings.bizName;
+  document.getElementById('setCurrency').value = settings.currency;
+
+  const table = document.getElementById('hoursTable');
+  table.innerHTML = DAYS.map(d => {
+    const h = settings.hours[d.key];
+    return `<tr>
+      <td>${d.label}</td>
+      <td><input type="time" data-day="${d.key}" data-field="open" value="${h.open}" ${h.closed ? 'disabled' : ''}></td>
+      <td><input type="time" data-day="${d.key}" data-field="close" value="${h.close}" ${h.closed ? 'disabled' : ''}></td>
+      <td><label style="display:flex;align-items:center;gap:6px;font-weight:400;margin:0">
+        <input type="checkbox" data-day="${d.key}" data-field="closed" ${h.closed ? 'checked' : ''} style="width:auto"> Closed
+      </label></td>
+    </tr>`;
+  }).join('');
+
+  table.querySelectorAll('input[data-field="closed"]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      const day = this.dataset.day;
+      const tr = this.closest('tr');
+      tr.querySelectorAll('input[type="time"]').forEach(inp => inp.disabled = this.checked);
+    });
+  });
+
+  document.getElementById('setServices').value = settings.services
+    .map(s => `${s.name} | ${s.duration} | ${s.price}`).join('\n');
+}
+
+function saveSettings() {
+  try {
+    const bizName = document.getElementById('setBizName').value.trim() || 'My Business';
+    const currency = document.getElementById('setCurrency').value;
+
+    const hours = {};
+    DAYS.forEach(d => {
+      const open = document.querySelector(`input[data-day="${d.key}"][data-field="open"]`).value || '09:00';
+      const close = document.querySelector(`input[data-day="${d.key}"][data-field="close"]`).value || '17:00';
+      const closed = document.querySelector(`input[data-day="${d.key}"][data-field="closed"]`).checked;
+      hours[d.key] = { open, close, closed };
+    });
+
+    const lines = document.getElementById('setServices').value.split('\n').map(l => l.trim()).filter(Boolean);
+    const services = lines.map(line => {
+      const parts = line.split('|').map(p => p.trim());
+      return { name: parts[0] || 'Service', duration: Number(parts[1]) || 30, price: Number(parts[2]) || 0 };
+    });
+    if (!services.length) { alert('Please add at least one service.'); return; }
+
+    settings = { bizName, currency, hours, services };
+    saveSettingsToStorage();
+    document.getElementById('bizName').textContent = bizName;
+    renderServices();
+    renderSettingsForm();
+    alert('Settings saved.');
+  } catch (err) {
+    alert('Could not save settings: ' + err.message);
+  }
+}
+
+function resetAll() {
+  if (!confirm('Delete all settings and bookings from this browser?')) return;
+  localStorage.removeItem(LS_SETTINGS);
+  localStorage.removeItem(LS_BOOKINGS);
+  location.reload();
+}
+</script>
+</body>
+</html>
