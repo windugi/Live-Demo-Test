@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Undangan Pernikahan - Raka &amp; Sinta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0d0d0d;
+    --dark: #1a1210;
+    --red: #8b1e1e;
+    --red-light: #b33a3a;
+    --gold: #c9a227;
+    --gold-light: #e6c65c;
+    --cream: #f5efe6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--black);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ===== OPENING ANIMATION ===== */
+  #opening {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 1s ease, visibility 1s;
+  }
+  #opening.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .envelope {
+    position: relative;
+    width: 280px; height: 190px;
+    perspective: 800px;
+  }
+  .env-body {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, var(--red) 0%, var(--red-light) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  }
+  .env-body::before {
+    content: '';
+    position: absolute; inset: 10px;
+    border: 1px solid rgba(201,162,39,.4);
+    border-radius: 4px;
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(160deg, var(--red-light), var(--red));
+    clip-path: polygon(0 0, 50% 55%, 100% 0);
+    transform-origin: top;
+    transition: transform 1.1s ease-in-out;
+    z-index: 2;
+    border-radius: 8px 8px 0 0;
+  }
+  .env-flap::after {
+    content: '';
+    position: absolute; top: 12px; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 60px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,162,39,.25), transparent 70%);
+  }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
+  .env-seal {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px; height: 70px;
+    background: radial-gradient(circle, var(--gold-light), var(--gold));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Great Vibes', cursive;
+    font-size: 26px; color: var(--red);
+    z-index: 3;
+    box-shadow: 0 4px 15px rgba(0,0,0,.4);
+    transition: opacity .4s;
+  }
+  .envelope.open .env-seal { opacity: 0; }
+  .open-btn {
+    margin-top: 40px;
+    padding: 14px 38px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px; letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: .3s;
+    border-radius: 2px;
+  }
+  .open-btn:hover { background: var(--gold); color: var(--dark); }
+  .opening-hint {
+    margin-top: 18px; font-size: 12px; color: rgba(245,239,230,.5);
+    letter-spacing: 1px;
+  }
+
+  /* ===== ORNAMENT PATTERNS ===== */
+  .parang-bg {
+    position: fixed; inset: 0; z-index: -1;
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='2'%3E%3Cpath d='M10 110 Q30 70 50 90 Q70 110 90 70 Q100 50 110 10'/%3E%3Cpath d='M0 80 Q20 40 40 60 Q60 80 80 40 Q90 20 100 0'/%3E%3Cpath d='M20 120 Q40 80 60 100 Q80 120 100 80 Q110 60 120 20'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .kawung-bg {
+    position: absolute; inset: 0; z-index: 0;
+    opacity: .07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.5'%3E%3Cellipse cx='40' cy='20' rx='14' ry='14'/%3E%3Cellipse cx='40' cy='60' rx='14' ry='14'/%3E%3Cellipse cx='20' cy='40' rx='14' ry='14'/%3E%3Cellipse cx='60' cy='40' rx='14' ry='14'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* ===== LAYOUT ===== */
+  .page { position: relative; max-width: 720px; margin: 0 auto; background: var(--dark); }
+  section { position: relative; padding: 70px 28px; overflow: hidden; border-bottom: 1px solid rgba(201,162,39,.15); }
+  .divider {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; margin: 0 auto 30px; max-width: 260px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .divider span { color: var(--gold); font-size: 18px; }
+
+  .script { font-family: 'Great Vibes', cursive; color: var(--gold-light); }
+  .serif { font-family: 'Playfair Display', serif; }
+  .label {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); text-align: center; margin-bottom: 12px;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 80px 24px;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(139,30,30,.35), transparent 60%),
+      var(--dark);
+  }
+  #hero .top-orn { font-size: 40px; color: var(--gold); margin-bottom: 24px; }
+  #hero .names {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(48px, 12vw, 88px);
+    line-height: 1.1; color: var(--gold-light);
+    text-shadow: 0 4px 30px rgba(201,162,39,.25);
+  }
+  #hero .amp { font-family: 'Playfair Display', serif; font-size: 34px; color: var(--red-light); margin: 6px 0; }
+  #hero .date {
+    margin-top: 26px; font-family: 'Playfair Display', serif;
+    font-size: 18px; letter-spacing: 4px; color: var(--cream);
+  }
+  #hero .place { margin-top: 8px; font-size: 13px; color: rgba(245,239,230,.6); letter-spacing: 1px; }
+
+  /* COUPLE */
+  .couple-wrap { display: flex; flex-direction: column; gap: 50px; align-items: center; }
+  .person { text-align: center; position: relative; z-index: 1; }
+  .avatar {
+    width: 130px; height: 130px; margin: 0 auto 18px;
+    border-radius: 50%; border: 2px solid var(--gold);
+    background: linear-gradient(160deg, var(--red), var(--dark));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Great Vibes', cursive; font-size: 46px; color: var(--gold-light);
+    box-shadow: 0 0 0 6px rgba(201,162,39,.08);
+  }
+  .person h3 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold-light); }
+  .person .role { font-size: 11px; letter-spacing: 3px; color: var(--gold); margin: 6px 0 10px; text-transform: uppercase; }
+  .person p { font-size: 13px; color: rgba(245,239,230,.65); line-height: 1.7; }
+
+  /* COUNTDOWN */
+  .countdown { display: flex; justify-content: center; gap: 14px; margin-top: 24px; flex-wrap: wrap; }
+  .cd-box {
+    min-width: 70px; padding: 14px 8px; text-align: center;
+    border: 1px solid rgba(201,162,39,.35); border-radius: 4px;
+    background: rgba(139,30,30,.15);
+  }
+  .cd-box b { display: block; font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold-light); }
+  .cd-box span { font-size: 10px; letter-spacing: 2px; color: rgba(245,239,230,.55); text-transform: uppercase; }
+
+  /* EVENT */
+  .event-card {
+    border: 1px solid rgba(201,162,39,.3); border-radius: 6px;
+    padding: 30px 24px; text-align: center; background: rgba(139,30,30,.12);
+    position: relative; z-index: 1;
+  }
+  .event-card + .event-card { margin-top: 20px; }
+  .event-card h4 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold-light); margin-bottom: 14px; }
+  .event-card .line { font-size: 14px; color: rgba(245,239,230,.8); line-height: 2; }
+  .event-card .line b { color: var(--cream); }
+
+  /* RSVP */
+  #rsvp form { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; }
+  .field { margin-bottom: 16px; text-align: left; }
+  .field label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 12px 14px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(201,162,39,.3);
+    border-radius: 3px; color: var(--cream);
+    font-family: 'Poppins', sans-serif; font-size: 14px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--gold); background: rgba(255,255,255,.07);
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field select option { background: var(--dark); color: var(--cream); }
+  .btn-gold {
+    width: 100%; padding: 14px; margin-top: 6px;
+    background: linear-gradient(120deg, var(--gold), var(--gold-light));
+    border: none; border-radius: 3px; cursor: pointer;
+    font-family: 'Poppins', sans-serif; font-size: 13px;
+    font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--dark); transition: .3s;
+  }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .rsvp-ok {
+    display: none; margin-top: 18px; padding: 16px;
+    border: 1px solid var(--gold); border-radius: 4px;
+    background: rgba(201,162,39,.1); color: var(--gold-light);
+    font-size: 14px; text-align: center;
+  }
+  .rsvp-ok.show { display: block; }
+
+  /* GIFT */
+  .gift-card {
+    border: 1px solid rgba(201,162,39,.3); border-radius: 6px;
+    padding: 26px 22px; background: rgba(139,30,30,.12);
+    text-align: center; position: relative; z-index: 1;
+  }
+  .gift-card + .gift-card { margin-top: 16px; }
+  .gift-card h4 { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .gift-card .acc { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold-light); letter-spacing: 1px; }
+  .gift-card .an { font-size: 13px; color: rgba(245,239,230,.7); margin-top: 4px; }
+  .copy-btn {
+    margin-top: 14px; padding: 8px 20px;
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold-light); border-radius: 3px; cursor: pointer;
+    font-size: 12px; letter-spacing: 1px; font-family: 'Poppins', sans-serif;
+  }
+  .copy-btn:hover { background: var(--gold); color: var(--dark); }
+  .qr-wrap { margin-top: 16px; display: flex; justify-content: center; }
+  .qr-wrap img, .qr-wrap canvas { background: #fff; padding: 8px; border-radius: 4px; }
+
+  /* CLOSING */
+  #closing { text-align: center; padding-bottom: 90px; }
+  #closing .thanks { font-family: 'Great Vibes', cursive; font-size: 40px; color: var(--gold-light); margin-bottom: 14px; }
+  #closing p { font-size: 13px; color: rgba(245,239,230,.65); line-height: 1.8; max-width: 400px; margin: 0 auto; }
+  #closing .salam { margin-top: 26px; font-family: 'Playfair Display', serif; font-size: 16px; color: var(--cream); }
+
+  /* MUSIC TOGGLE */
+  #musicToggle {
+    position: fixed; right: 16px; bottom: 16px; z-index: 100;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(139,30,30,.9); border: 1px solid var(--gold);
+    color: var(--gold-light); font-size: 18px; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  }
+  #musicToggle.show { display: flex; }
+
+  @media (min-width: 640px) {
+    .couple-wrap { flex-direction: row; justify-content: center; gap: 40px; }
+    .person { flex: 1; }
+    .couple-wrap .amp-big { font-family: 'Great Vibes', cursive; font-size: 40px; color: var(--red-light); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== OPENING ===== -->
+<div id="opening">
+  <div class="envelope" id="envelope">
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="env-seal">R&amp;S</div>
+  </div>
+  <button class="open-btn" onclick="openInvitation()">Buka Undangan</button>
+  <div class="opening-hint">The Wedding of Raka &amp; Sinta</div>
+</div>
+
+<button id="musicToggle" onclick="toggleMusic()" title="Musik">&#9834;</button>
+<audio id="bgMusic" loop>
+  <!-- Ganti src dengan file musik Anda, misal: src="music.mp3" -->
+</audio>
+
+<div class="page">
+  <div class="parang-bg"></div>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero">
+    <div class="kawung-bg"></div>
+    <div class="top-orn">&#10022;</div>
+    <div class="label">The Wedding Of</div>
+    <div class="names">Raka</div>
+    <div class="amp">&amp;</div>
+    <div class="names">Sinta</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <div class="date">SABTU, 20 DESEMBER 2026</div>
+    <div class="place">Pendopo Agung, Yogyakarta</div>
+  </section>
+
+  <!-- ===== COUPLE ===== -->
+  <section id="couple">
+    <div class="kawung-bg"></div>
+    <div class="label">Mempelai</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <div class="couple-wrap">
+      <div class="person">
+        <div class="avatar">R</div>
+        <h3>Raka Pratama</h3>
+        <div class="role">Putra Pertama</div>
+        <p>Bapak H. Sutrisno<br>&amp; Ibu Hj. Sri Wahyuni</p>
+      </div>
+      <div class="amp-big" style="display:none">amp;</div>
+      <div class="person">
+        <div class="avatar">S</div>
+        <h3>Sinta Maharani</h3>
+        <div class="role">Putri Kedua</div>
+        <p>Bapak Ir. Bambang Wijaya<br>&amp; Ibu Retno Kusumawati</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COUNTDOWN ===== -->
+  <section id="countdown-section" style="text-align:center">
+    <div class="label">Menuju Hari Bahagia</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <div class="countdown" id="countdown">
+      <div class="cd-box"><b id="cdDays">0</b><span>Hari</span></div>
+      <div class="cd-box"><b id="cdHours">0</b><span>Jam</span></div>
+      <div class="cd-box"><b id="cdMins">0</b><span>Menit</span></div>
+      <div class="cd-box"><b id="cdSecs">0</b><span>Detik</span></div>
+    </div>
+  </section>
+
+  <!-- ===== EVENT ===== -->
+  <section id="event">
+    <div class="kawung-bg"></div>
+    <div class="label">Rangkaian Acara</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <div class="event-card">
+      <h4>Akad Nikah</h4>
+      <div class="line"><b>Sabtu, 20 Desember 2026</b><br>08.00 – 10.00 WIB<br>Pendopo Agung, Yogyakarta</div>
+    </div>
+    <div class="event-card">
+      <h4>Resepsi</h4>
+      <div class="line"><b>Sabtu, 20 Desember 2026</b><br>11.00 – 15.00 WIB<br>Pendopo Agung, Yogyakarta</div>
+    </div>
+  </section>
+
+  <!-- ===== RSVP ===== -->
+  <section id="rsvp">
+    <div class="kawung-bg"></div>
+    <div class="label">Konfirmasi Kehadiran</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <form onsubmit="submitRSVP(event)">
+      <div class="field">
+        <label>Nama Lengkap</label>
+        <input type="text" id="rsvpName" required placeholder="Nama Anda">
+      </div>
+      <div class="field">
+        <label>Kehadiran</label>
+        <select id="rsvpAttend" required>
+          <option value="">Pilih...</option>
+          <option value="Hadir">Hadir</option>
+          <option value="Tidak Hadir">Tidak Hadir</option>
+          <option value="Masih Ragu">Masih Ragu</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Jumlah Tamu</label>
+        <select id="rsvpGuests">
+          <option value="1">1 orang</option>
+          <option value="2">2 orang</option>
+          <option value="3">3 orang</option>
+          <option value="4">4 orang</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ucapan &amp; Doa</label>
+        <textarea id="rsvpMsg" placeholder="Tulis ucapan untuk mempelai..."></textarea>
+      </div>
+      <button type="submit" class="btn-gold">Kirim Konfirmasi</button>
+      <div class="rsvp-ok" id="rsvpOk">Terima kasih! Konfirmasi Anda telah kami terima.</div>
+    </form>
+  </section>
+
+  <!-- ===== GIFT ===== -->
+  <section id="gift">
+    <div class="kawung-bg"></div>
+    <div class="label">Hadiah Digital</div>
+    <div class="divider"><span>&#10022;</span></div>
+    <p style="text-align:center;font-size:13px;color:rgba(245,239,230,.65);margin-bottom:22px;line-height:1.7">
+      Doa restu Anda adalah hadiah terindah. Namun jika ingin memberi tanda kasih, kami menyediakan kanal berikut.
+    </p>
+    <div class="gift-card">
+      <h4>Bank BCA</h4>
+      <div class="acc">1234567890</div>
+      <div class="an">a.n. Raka Pratama</div>
+      <button class="copy-btn" onclick="copyText('1234567890', this)">Salin Nomor</button>
+    </div>
+    <div class="gift-card">
+      <h4>GoPay / OVO / Dana</h4>
+      <div class="acc">0812-3456-7890</div>
+      <div class="an">a.n. Sinta Maharani</div>
+      <button class="copy-btn" onclick="copyText('081234567890', this)">Salin Nomor</button>
+    </div>
+    <div class="gift-card">
+      <h4>QRIS</h4>
+      <div class="an" style="margin-bottom:8px">Scan untuk memberi hadiah</div>
+      <div class="qr-wrap" id="qrcode"></div>
+    </div>
+  </section>
+
+  <!-- ===== CLOSING ===== -->
+  <section id="closing">
+    <div class="kawung-bg"></div>
+    <div class="thanks">Terima Kasih</div>
+    <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara berkenan hadir dan memberikan doa restu.</p>
+    <div class="salam">Wassalamu'alaikum Warahmatullahi Wabarakatuh</div>
+    <div class="divider" style="margin-top:30px"><span>&#10022;</span></div>
+    <div style="font-family:'Great Vibes',cursive;font-size:36px;color:var(--gold-light)">Raka &amp; Sinta</div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+// ===== OPENING =====
+function openInvitation() {
+  document.getElementById('envelope').classList.add('open');
+  setTimeout(() => {
+    document.getElementById('opening').classList.add('hide');
+    document.getElementById('musicToggle').classList.add('show');
+    startCountdown();
+    tryPlayMusic();
+  }, 900);
+}
+
+// ===== MUSIC (opsional, hanya jika file musik tersedia) =====
+let musicOn = false;
+function tryPlayMusic() {
+  const audio = document.getElementById('bgMusic');
+  if (!audio.querySelector('source') && !audio.src) return;
+  audio.volume = 0.4;
+  audio.play().then(() => { musicOn = true; }).catch(() => {});
+}
+function toggleMusic() {
+  const audio = document.getElementById('bgMusic');
+  if (musicOn) { audio.pause(); musicOn = false; }
+  else { audio.play().then(() => { musicOn = true; }).catch(() => {}); }
+}
+
+// ===== COUNTDOWN =====
+const WEDDING_DATE = new Date('2026-12-20T08:00:00+07:00').getTime();
+function startCountdown() {
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+function updateCountdown() {
+  const now = Date.now();
+  let diff = WEDDING_DATE - now;
+  if (diff < 0) diff = 0;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cdDays').textContent = d;
+  document.getElementById('cdHours').textContent = h;
+  document.getElementById('cdMins').textContent = m;
+  document.getElementById('cdSecs').textContent = s;
+}
+
+// ===== RSVP =====
+function submitRSVP(e) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('rsvpName').value.trim(),
+    attend: document.getElementById('rsvpAttend').value,
+    guests: document.getElementById('rsvpGuests').value,
+    message: document.getElementById('rsvpMsg').value.trim(),
+    at: new Date().toISOString()
+  };
+  if (!data.name || !data.attend) { alert('Mohon lengkapi nama dan kehadiran.'); return; }
+
+  // Simpan lokal (demo). Untuk produksi: kirim ke Formspree/Google Sheet/backend.
+  const list = JSON.parse(localStorage.getItem('rsvp_list') || '[]');
+  list.push(data);
+  localStorage.setItem('rsvp_list', JSON.stringify(list));
+
+  document.getElementById('rsvpOk').classList.add('show');
+  e.target.reset();
+}
+
+// ===== COPY =====
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Tersalin!';
+    setTimeout(() => btn.textContent = old, 1600);
+  }).catch(() => alert('Salin manual: ' + text));
+}
+
+// ===== QR CODE =====
+window.addEventListener('load', () => {
+  if (window.QRCode) {
+    new QRCode(document.getElementById('qrcode'), {
+      text: 'https://example.com/gift',
+      width: 160, height: 160,
+      colorDark: '#0d0d0d', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+});
+</script>
+</body>
+</html>
