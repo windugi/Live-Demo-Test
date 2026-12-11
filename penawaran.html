@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistem Penawaran - PT XYZ</title>
+<title>Sistem Penawaran Kerja - PT XYZ</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; font-size: 14px; }
@@ -27,21 +27,15 @@
   h3:first-child { margin-top: 0; }
   button { cursor: pointer; border: none; border-radius: 5px; padding: 9px 16px; font-size: 13px; font-weight: 600; font-family: inherit; }
   .btn-primary { background: #1a3a5c; color: #fff; }
-  .btn-primary:hover { background: #14304d; }
   .btn-green { background: #25d366; color: #fff; }
-  .btn-green:hover { background: #1eb857; }
   .btn-blue { background: #0078d4; color: #fff; }
-  .btn-blue:hover { background: #0066b3; }
   .btn-danger { background: #e74c3c; color: #fff; }
-  .btn-danger:hover { background: #c0392b; }
   .btn-ghost { background: #eee; color: #333; }
-  .btn-ghost:hover { background: #ddd; }
   .btn-sm { padding: 5px 10px; font-size: 12px; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
   th { font-size: 12px; color: #555; background: #f8f9fa; }
-  td input { padding: 6px 8px; }
   .num { text-align: right; }
   .totals { margin-top: 16px; margin-left: auto; width: 320px; }
   .totals .row { display: flex; justify-content: space-between; padding: 6px 0; }
@@ -56,16 +50,15 @@
   .preview .doc-title p { font-size: 12px; color: #666; }
   .preview .meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; }
   .preview .meta div { line-height: 1.7; }
-  .preview table { margin-top: 0; }
   .preview th { background: #1a3a5c; color: #fff; font-size: 12px; }
   .preview .totals { width: 300px; }
   .preview .note { margin-top: 24px; font-size: 12px; color: #666; border-top: 1px solid #eee; padding-top: 12px; line-height: 1.6; }
   .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; }
   .history-item .info { font-size: 13px; }
-  .history-item .info b { color: #1a3a5c; }
   .history-item .actions { display: flex; gap: 6px; }
   .empty { text-align: center; color: #999; padding: 30px; font-size: 13px; }
   .hint { font-size: 12px; color: #888; margin-top: 4px; }
+  .error-box { background: #fdecea; color: #b71c1c; padding: 16px; border-radius: 6px; margin: 16px 0; font-size: 13px; }
   @media (max-width: 700px) {
     .grid, .grid3 { grid-template-columns: 1fr; }
     .preview { padding: 20px; }
@@ -77,7 +70,6 @@
     .app > header, .tabs, .panel:not(#panel-preview), .no-print { display: none !important; }
     #panel-preview { display: block !important; padding: 0; }
     .preview { border: none; padding: 0; margin: 0; }
-    .toolbar { display: none !important; }
   }
 </style>
 </head>
@@ -90,6 +82,8 @@
     </div>
     <div class="sub" id="headerCompany">PT XYZ</div>
   </header>
+
+  <div id="errorBox"></div>
 
   <div class="tabs">
     <div class="tab active" data-tab="form">Buat Penawaran</div>
@@ -199,6 +193,12 @@
 </div>
 
 <script>
+// ============ GLOBAL ERROR HANDLER ============
+window.onerror = function(msg, url, line) {
+  const box = document.getElementById('errorBox');
+  if (box) box.innerHTML = '<div class="error-box">Terjadi error: ' + msg + ' (baris ' + line + '). Coba refresh halaman.</div>';
+};
+
 // ============ STATE & STORAGE ============
 const LS_CO = 'penawaran_company_v1';
 const LS_HIST = 'penawaran_history_v1';
@@ -214,33 +214,53 @@ function fmt(n, cur) {
 function parseNum(v) { return Number(String(v).replace(/[^0-9.-]/g,'')) || 0; }
 function today() { return new Date().toISOString().slice(0,10); }
 function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // ============ INIT ============
-document.addEventListener('DOMContentLoaded', () => {
-  loadSettingsToForm();
-  document.getElementById('quoDate').value = today();
-  document.getElementById('quoValid').value = addDays(new Date(), 14);
-  document.getElementById('quoNo').value = nextQuoteNo();
-  addItem();
-  bindTabs();
-  renderHistory();
-  // isi form perusahaan dari settings
-  const co = JSON.parse(localStorage.getItem(LS_CO) || '{}');
-  if (co.name) {
-    document.getElementById('coName').value = co.name;
-    document.getElementById('coPhone').value = co.phone || '';
-    document.getElementById('coEmail').value = co.email || '';
-    document.getElementById('coAddress').value = co.address || '';
-    if (co.logo) { logoData = co.logo; document.getElementById('logoHint').textContent = 'Logo tersimpan'; }
+window.addEventListener('load', function() {
+  try {
+    // Tab
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => switchTab(t.dataset.tab));
+    });
+
+    // Tanggal & nomor
+    document.getElementById('quoDate').value = today();
+    document.getElementById('quoValid').value = addDays(new Date(), 14);
+    document.getElementById('quoNo').value = nextQuoteNo();
+
+    // Item pertama
+    addItem();
+
+    // Load perusahaan
+    const co = JSON.parse(localStorage.getItem(LS_CO) || '{}');
+    if (co.name) {
+      document.getElementById('coName').value = co.name;
+      document.getElementById('coPhone').value = co.phone || '';
+      document.getElementById('coEmail').value = co.email || '';
+      document.getElementById('coAddress').value = co.address || '';
+      if (co.logo) { logoData = co.logo; document.getElementById('logoHint').textContent = 'Logo tersimpan'; }
+    }
+
+    // Settings form
+    document.getElementById('sCoName').value = co.name || '';
+    document.getElementById('sCoPhone').value = co.phone || '';
+    document.getElementById('sCoEmail').value = co.email || '';
+    document.getElementById('sCoAddress').value = co.address || '';
+    if (co.logo) document.getElementById('sLogoHint').textContent = 'Logo tersimpan';
+
+    // Logo events
+    document.getElementById('coLogo').addEventListener('change', e => readLogo(e, 'logoHint'));
+    document.getElementById('sCoLogo').addEventListener('change', e => readLogo(e, 'sLogoHint'));
+
+    // Riwayat
+    renderHistory();
+  } catch (err) {
+    const box = document.getElementById('errorBox');
+    if (box) box.innerHTML = '<div class="error-box">Gagal inisialisasi: ' + err.message + '</div>';
   }
-  document.getElementById('coLogo').addEventListener('change', e => readLogo(e, 'logoHint'));
 });
 
-function bindTabs() {
-  document.querySelectorAll('.tab').forEach(t => {
-    t.addEventListener('click', () => switchTab(t.dataset.tab));
-  });
-}
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
@@ -252,7 +272,7 @@ function switchTab(name) {
 function addItem(desc, qty, price) {
   const tr = document.createElement('tr');
   tr.innerHTML = `
-    <td><input class="i-desc" placeholder="Deskripsi pekerjaan" value="${desc || ''}"></td>
+    <td><input class="i-desc" placeholder="Deskripsi pekerjaan" value="${esc(desc || '')}"></td>
     <td><input class="i-qty" type="number" min="1" value="${qty || 1}" oninput="recalc()"></td>
     <td><input class="i-price" type="number" min="0" value="${price || 0}" oninput="recalc()"></td>
     <td class="num i-amount">0</td>
@@ -378,7 +398,6 @@ function renderPreview() {
     <div class="note">Hormat kami,<br><br><br><b>${esc(q.company.name)||'PT XYZ'}</b></div>
   `;
 }
-function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // ============ SEND ============
 function buildMessage() {
@@ -468,15 +487,6 @@ function deleteHistory(i) {
 }
 
 // ============ SETTINGS ============
-function loadSettingsToForm() {
-  const co = JSON.parse(localStorage.getItem(LS_CO) || '{}');
-  document.getElementById('sCoName').value = co.name || '';
-  document.getElementById('sCoPhone').value = co.phone || '';
-  document.getElementById('sCoEmail').value = co.email || '';
-  document.getElementById('sCoAddress').value = co.address || '';
-  if (co.logo) document.getElementById('sLogoHint').textContent = 'Logo tersimpan';
-  document.getElementById('sCoLogo').addEventListener('change', e => readLogo(e, 'sLogoHint'));
-}
 function saveSettings() {
   const co = {
     name: document.getElementById('sCoName').value,
