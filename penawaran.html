@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Penawaran - PT XYZ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; font-size: 14px; }
+  .app { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  header { background: #1a3a5c; color: #fff; padding: 18px 24px; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 18px; }
+  header .sub { font-size: 12px; opacity: .8; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #ddd; }
+  .tab { padding: 12px 20px; cursor: pointer; border-bottom: 2px solid transparent; font-weight: 600; color: #666; }
+  .tab.active { color: #1a3a5c; border-bottom-color: #1a3a5c; }
+  .panel { display: none; background: #fff; padding: 24px; border-radius: 0 0 8px 8px; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 4px; }
+  input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; font-family: inherit; }
+  input:focus, textarea:focus { outline: none; border-color: #1a3a5c; }
+  textarea { resize: vertical; min-height: 60px; }
+  .field { margin-bottom: 12px; }
+  h3 { font-size: 15px; color: #1a3a5c; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #eee; }
+  h3:first-child { margin-top: 0; }
+  button { cursor: pointer; border: none; border-radius: 5px; padding: 9px 16px; font-size: 13px; font-weight: 600; font-family: inherit; }
+  .btn-primary { background: #1a3a5c; color: #fff; }
+  .btn-primary:hover { background: #14304d; }
+  .btn-green { background: #25d366; color: #fff; }
+  .btn-green:hover { background: #1eb857; }
+  .btn-blue { background: #0078d4; color: #fff; }
+  .btn-blue:hover { background: #0066b3; }
+  .btn-danger { background: #e74c3c; color: #fff; }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-ghost { background: #eee; color: #333; }
+  .btn-ghost:hover { background: #ddd; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
+  th { font-size: 12px; color: #555; background: #f8f9fa; }
+  td input { padding: 6px 8px; }
+  .num { text-align: right; }
+  .totals { margin-top: 16px; margin-left: auto; width: 320px; }
+  .totals .row { display: flex; justify-content: space-between; padding: 6px 0; }
+  .totals .row.total { border-top: 2px solid #1a3a5c; font-weight: 700; font-size: 16px; color: #1a3a5c; margin-top: 6px; padding-top: 10px; }
+  .preview { background: #fff; border: 1px solid #ddd; padding: 40px; margin-top: 16px; border-radius: 6px; }
+  .preview .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1a3a5c; padding-bottom: 16px; margin-bottom: 20px; }
+  .preview .head img { max-height: 60px; max-width: 160px; object-fit: contain; }
+  .preview .company h2 { color: #1a3a5c; font-size: 20px; }
+  .preview .company p { font-size: 12px; color: #666; line-height: 1.5; }
+  .preview .doc-title { text-align: right; }
+  .preview .doc-title h1 { font-size: 26px; color: #1a3a5c; letter-spacing: 1px; }
+  .preview .doc-title p { font-size: 12px; color: #666; }
+  .preview .meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; }
+  .preview .meta div { line-height: 1.7; }
+  .preview table { margin-top: 0; }
+  .preview th { background: #1a3a5c; color: #fff; font-size: 12px; }
+  .preview .totals { width: 300px; }
+  .preview .note { margin-top: 24px; font-size: 12px; color: #666; border-top: 1px solid #eee; padding-top: 12px; line-height: 1.6; }
+  .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; }
+  .history-item .info { font-size: 13px; }
+  .history-item .info b { color: #1a3a5c; }
+  .history-item .actions { display: flex; gap: 6px; }
+  .empty { text-align: center; color: #999; padding: 30px; font-size: 13px; }
+  .hint { font-size: 12px; color: #888; margin-top: 4px; }
+  @media (max-width: 700px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    .preview { padding: 20px; }
+    .preview .head { flex-direction: column; gap: 12px; }
+    .preview .doc-title { text-align: left; }
+  }
+  @media print {
+    body { background: #fff; }
+    .app > header, .tabs, .panel:not(#panel-preview), .no-print { display: none !important; }
+    #panel-preview { display: block !important; padding: 0; }
+    .preview { border: none; padding: 0; margin: 0; }
+    .toolbar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Sistem Penawaran Kerja</h1>
+      <div class="sub">Buat, hitung, dan kirim penawaran dari satu tempat</div>
+    </div>
+    <div class="sub" id="headerCompany">PT XYZ</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="form">Buat Penawaran</div>
+    <div class="tab" data-tab="preview">Preview &amp; Kirim</div>
+    <div class="tab" data-tab="history">Riwayat</div>
+    <div class="tab" data-tab="settings">Data Perusahaan</div>
+  </div>
+
+  <!-- ============ TAB FORM ============ -->
+  <div class="panel active" id="panel-form">
+    <h3>Data Perusahaan (dipakai ulang)</h3>
+    <div class="grid">
+      <div class="field"><label>Nama Usaha</label><input id="coName" placeholder="PT XYZ"></div>
+      <div class="field"><label>Kontak / Telepon</label><input id="coPhone" placeholder="0812-xxxx-xxxx"></div>
+      <div class="field"><label>Email</label><input id="coEmail" placeholder="admin@xyz.co.id"></div>
+      <div class="field"><label>Alamat</label><input id="coAddress" placeholder="Jl. Contoh No. 1, Jakarta"></div>
+    </div>
+    <div class="field"><label>Logo (opsional, maks 200KB)</label><input type="file" id="coLogo" accept="image/*"><div class="hint" id="logoHint">Belum ada logo</div></div>
+
+    <h3>Data Klien</h3>
+    <div class="grid">
+      <div class="field"><label>Nama Klien</label><input id="clName" placeholder="Budi Santoso"></div>
+      <div class="field"><label>Perusahaan Klien</label><input id="clCompany" placeholder="CV ABC"></div>
+      <div class="field"><label>Email Klien</label><input id="clEmail" placeholder="budi@abc.co.id"></div>
+      <div class="field"><label>WhatsApp Klien</label><input id="clPhone" placeholder="62812xxxxxxx (tanpa + / spasi)"></div>
+      <div class="field" style="grid-column:1/-1"><label>Alamat Klien</label><input id="clAddress" placeholder="Jl. Klien No. 2, Bandung"></div>
+    </div>
+
+    <h3>Detail Penawaran</h3>
+    <div class="grid3">
+      <div class="field"><label>Nomor Penawaran</label><input id="quoNo"></div>
+      <div class="field"><label>Tanggal</label><input type="date" id="quoDate"></div>
+      <div class="field"><label>Berlaku Sampai</label><input type="date" id="quoValid"></div>
+    </div>
+    <div class="field"><label>Perihal / Judul Pekerjaan</label><input id="quoSubject" placeholder="Penawaran Pembuatan Website Company Profile"></div>
+
+    <h3>Item Pekerjaan</h3>
+    <table id="itemTable">
+      <thead>
+        <tr><th style="width:45%">Deskripsi</th><th style="width:12%">Qty</th><th style="width:18%">Harga Satuan</th><th style="width:18%" class="num">Jumlah</th><th style="width:7%"></th></tr>
+      </thead>
+      <tbody id="itemBody"></tbody>
+    </table>
+    <button class="btn-ghost btn-sm" style="margin-top:8px" onclick="addItem()">+ Tambah Item</button>
+
+    <h3>Perhitungan</h3>
+    <div class="grid3">
+      <div class="field"><label>Diskon (Rp)</label><input type="number" id="discount" value="0" min="0" oninput="recalc()"></div>
+      <div class="field"><label>PPN (%)</label><input type="number" id="taxRate" value="11" min="0" step="0.1" oninput="recalc()"></div>
+      <div class="field"><label>Mata Uang</label>
+        <select id="currency" onchange="recalc()">
+          <option value="IDR">IDR (Rp)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Catatan / Syarat &amp; Ketentuan</label><textarea id="notes" placeholder="Pembayaran: 50% DP, 50% setelah selesai. Harga belum termasuk hosting."></textarea></div>
+
+    <div class="totals">
+      <div class="row"><span>Subtotal</span><span id="tSubtotal">Rp 0</span></div>
+      <div class="row"><span>Diskon</span><span id="tDiscount">Rp 0</span></div>
+      <div class="row"><span>PPN</span><span id="tTax">Rp 0</span></div>
+      <div class="row total"><span>Total</span><span id="tTotal">Rp 0</span></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-primary" onclick="saveDraft()">Simpan Penawaran</button>
+      <button class="btn-ghost" onclick="goPreview()">Lihat Preview &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ============ TAB PREVIEW ============ -->
+  <div class="panel" id="panel-preview">
+    <div class="preview" id="previewDoc"></div>
+    <div class="toolbar no-print">
+      <button class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
+      <button class="btn-blue" onclick="sendEmail()">Kirim via Email</button>
+      <button class="btn-green" onclick="sendWhatsApp()">Kirim via WhatsApp</button>
+      <button class="btn-ghost" onclick="switchTab('form')">&larr; Kembali Edit</button>
+    </div>
+  </div>
+
+  <!-- ============ TAB HISTORY ============ -->
+  <div class="panel" id="panel-history">
+    <h3>Riwayat Penawaran</h3>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- ============ TAB SETTINGS ============ -->
+  <div class="panel" id="panel-settings">
+    <h3>Data Perusahaan Default</h3>
+    <p class="hint" style="margin-bottom:14px">Data ini otomatis terisi saat Anda membuka aplikasi. Logo disimpan di browser Anda.</p>
+    <div class="grid">
+      <div class="field"><label>Nama Usaha</label><input id="sCoName"></div>
+      <div class="field"><label>Kontak / Telepon</label><input id="sCoPhone"></div>
+      <div class="field"><label>Email</label><input id="sCoEmail"></div>
+      <div class="field"><label>Alamat</label><input id="sCoAddress"></div>
+    </div>
+    <div class="field"><label>Logo</label><input type="file" id="sCoLogo" accept="image/*"><div class="hint" id="sLogoHint">Belum ada logo</div></div>
+    <div class="toolbar">
+      <button class="btn-primary" onclick="saveSettings()">Simpan Data Perusahaan</button>
+    </div>
+    <h3 style="margin-top:28px">Reset</h3>
+    <p class="hint">Hapus semua data perusahaan dan riwayat dari browser ini.</p>
+    <div class="toolbar"><button class="btn-danger" onclick="resetAll()">Hapus Semua Data</button></div>
+  </div>
+</div>
+
+<script>
+// ============ STATE & STORAGE ============
+const LS_CO = 'penawaran_company_v1';
+const LS_HIST = 'penawaran_history_v1';
+let logoData = '';
+let currentQuote = null;
+
+function fmt(n, cur) {
+  cur = cur || document.getElementById('currency').value;
+  const num = Number(n) || 0;
+  if (cur === 'USD') return '$ ' + num.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return 'Rp ' + num.toLocaleString('id-ID', {maximumFractionDigits:0});
+}
+function parseNum(v) { return Number(String(v).replace(/[^0-9.-]/g,'')) || 0; }
+function today() { return new Date().toISOString().slice(0,10); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  loadSettingsToForm();
+  document.getElementById('quoDate').value = today();
+  document.getElementById('quoValid').value = addDays(new Date(), 14);
+  document.getElementById('quoNo').value = nextQuoteNo();
+  addItem();
+  bindTabs();
+  renderHistory();
+  // isi form perusahaan dari settings
+  const co = JSON.parse(localStorage.getItem(LS_CO) || '{}');
+  if (co.name) {
+    document.getElementById('coName').value = co.name;
+    document.getElementById('coPhone').value = co.phone || '';
+    document.getElementById('coEmail').value = co.email || '';
+    document.getElementById('coAddress').value = co.address || '';
+    if (co.logo) { logoData = co.logo; document.getElementById('logoHint').textContent = 'Logo tersimpan'; }
+  }
+  document.getElementById('coLogo').addEventListener('change', e => readLogo(e, 'logoHint'));
+});
+
+function bindTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'preview') renderPreview();
+  if (name === 'history') renderHistory();
+}
+
+// ============ ITEMS ============
+function addItem(desc, qty, price) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="i-desc" placeholder="Deskripsi pekerjaan" value="${desc || ''}"></td>
+    <td><input class="i-qty" type="number" min="1" value="${qty || 1}" oninput="recalc()"></td>
+    <td><input class="i-price" type="number" min="0" value="${price || 0}" oninput="recalc()"></td>
+    <td class="num i-amount">0</td>
+    <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalc()">&times;</button></td>`;
+  document.getElementById('itemBody').appendChild(tr);
+  recalc();
+}
+
+function collectItems() {
+  return [...document.querySelectorAll('#itemBody tr')].map(tr => ({
+    desc: tr.querySelector('.i-desc').value,
+    qty: parseNum(tr.querySelector('.i-qty').value),
+    price: parseNum(tr.querySelector('.i-price').value)
+  })).filter(i => i.desc || i.qty || i.price);
+}
+
+// ============ CALC ============
+function recalc() {
+  const cur = document.getElementById('currency').value;
+  let subtotal = 0;
+  document.querySelectorAll('#itemBody tr').forEach(tr => {
+    const qty = parseNum(tr.querySelector('.i-qty').value);
+    const price = parseNum(tr.querySelector('.i-price').value);
+    const amt = qty * price;
+    tr.querySelector('.i-amount').textContent = fmt(amt, cur);
+    subtotal += amt;
+  });
+  const disc = parseNum(document.getElementById('discount').value);
+  const taxRate = parseNum(document.getElementById('taxRate').value);
+  const base = Math.max(0, subtotal - disc);
+  const tax = base * taxRate / 100;
+  const total = base + tax;
+  document.getElementById('tSubtotal').textContent = fmt(subtotal, cur);
+  document.getElementById('tDiscount').textContent = fmt(disc, cur);
+  document.getElementById('tTax').textContent = fmt(tax, cur);
+  document.getElementById('tTotal').textContent = fmt(total, cur);
+}
+
+// ============ SAVE DRAFT ============
+function saveDraft() {
+  const quote = gatherQuote();
+  const hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+  const idx = hist.findIndex(h => h.no === quote.no);
+  if (idx >= 0) { if (!confirm('Nomor penawaran sudah ada. Timpa?')) return; hist[idx] = quote; }
+  else hist.unshift(quote);
+  localStorage.setItem(LS_HIST, JSON.stringify(hist));
+  currentQuote = quote;
+  alert('Penawaran tersimpan.');
+  renderHistory();
+  goPreview();
+}
+function goPreview() { currentQuote = gatherQuote(); switchTab('preview'); }
+
+function gatherQuote() {
+  return {
+    no: document.getElementById('quoNo').value,
+    date: document.getElementById('quoDate').value,
+    valid: document.getElementById('quoValid').value,
+    subject: document.getElementById('quoSubject').value,
+    currency: document.getElementById('currency').value,
+    discount: parseNum(document.getElementById('discount').value),
+    taxRate: parseNum(document.getElementById('taxRate').value),
+    notes: document.getElementById('notes').value,
+    company: {
+      name: document.getElementById('coName').value,
+      phone: document.getElementById('coPhone').value,
+      email: document.getElementById('coEmail').value,
+      address: document.getElementById('coAddress').value,
+      logo: logoData
+    },
+    client: {
+      name: document.getElementById('clName').value,
+      company: document.getElementById('clCompany').value,
+      email: document.getElementById('clEmail').value,
+      phone: document.getElementById('clPhone').value,
+      address: document.getElementById('clAddress').value
+    },
+    items: collectItems(),
+    savedAt: new Date().toISOString()
+  };
+}
+
+function nextQuoteNo() {
+  const hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+  const year = new Date().getFullYear();
+  const count = hist.filter(h => String(h.no).includes('/' + year + '/')).length + 1;
+  return 'QUO/' + year + '/' + String(count).padStart(3, '0');
+}
+
+// ============ PREVIEW ============
+function renderPreview() {
+  const q = currentQuote || gatherQuote();
+  let subtotal = 0;
+  q.items.forEach(i => subtotal += i.qty * i.price);
+  const base = Math.max(0, subtotal - q.discount);
+  const tax = base * q.taxRate / 100;
+  const total = base + tax;
+  const c = q.currency;
+  const logo = q.company.logo ? `<img src="${q.company.logo}" alt="logo">` : '';
+
+  const rows = q.items.map(i => `
+    <tr><td>${esc(i.desc)}</td><td class="num">${i.qty}</td><td class="num">${fmt(i.price,c)}</td><td class="num">${fmt(i.qty*i.price,c)}</td></tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:#999">Belum ada item</td></tr>';
+
+  document.getElementById('previewDoc').innerHTML = `
+    <div class="head">
+      <div class="company">${logo}<h2>${esc(q.company.name)||'PT XYZ'}</h2>
+        <p>${esc(q.company.address)}<br>${esc(q.company.phone)} ${q.company.email ? '· '+esc(q.company.email) : ''}</p></div>
+      <div class="doc-title"><h1>PENAWARAN</h1><p>${esc(q.no)}</p><p>Tanggal: ${esc(q.date)}</p><p>Berlaku s/d: ${esc(q.valid)}</p></div>
+    </div>
+    <div class="meta">
+      <div><b>Kepada:</b><br>${esc(q.client.name)||'-'}<br>${esc(q.client.company)}<br>${esc(q.client.address)}</div>
+      <div style="text-align:right"><b>Perihal:</b><br>${esc(q.subject)||'-'}</div>
+    </div>
+    <table><thead><tr><th>Deskripsi</th><th class="num">Qty</th><th class="num">Harga Satuan</th><th class="num">Jumlah</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="totals">
+      <div class="row"><span>Subtotal</span><span>${fmt(subtotal,c)}</span></div>
+      <div class="row"><span>Diskon</span><span>${fmt(q.discount,c)}</span></div>
+      <div class="row"><span>PPN (${q.taxRate}%)</span><span>${fmt(tax,c)}</span></div>
+      <div class="row total"><span>Total</span><span>${fmt(total,c)}</span></div>
+    </div>
+    ${q.notes ? `<div class="note"><b>Catatan:</b><br>${esc(q.notes).replace(/\n/g,'<br>')}</div>` : ''}
+    <div class="note">Hormat kami,<br><br><br><b>${esc(q.company.name)||'PT XYZ'}</b></div>
+  `;
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ============ SEND ============
+function buildMessage() {
+  const q = currentQuote || gatherQuote();
+  let subtotal = 0; q.items.forEach(i => subtotal += i.qty * i.price);
+  const base = Math.max(0, subtotal - q.discount);
+  const tax = base * q.taxRate / 100;
+  const total = base + tax;
+  const c = q.currency;
+  let lines = [
+    `*${q.company.name || 'PT XYZ'}*`,
+    `Penawaran: ${q.no}`,
+    `Perihal: ${q.subject || '-'}`,
+    `Tanggal: ${q.date}`,
+    '',
+    `Kepada: ${q.client.name || '-'}${q.client.company ? ' (' + q.client.company + ')' : ''}`,
+    '',
+    'Item:'
+  ];
+  q.items.forEach((i, n) => lines.push(`${n+1}. ${i.desc} — ${i.qty} x ${fmt(i.price,c)} = ${fmt(i.qty*i.price,c)}`));
+  lines.push('', `Subtotal: ${fmt(subtotal,c)}`);
+  if (q.discount) lines.push(`Diskon: ${fmt(q.discount,c)}`);
+  lines.push(`PPN (${q.taxRate}%): ${fmt(tax,c)}`);
+  lines.push(`*Total: ${fmt(total,c)}*`);
+  if (q.notes) lines.push('', 'Catatan: ' + q.notes);
+  return lines.join('\n');
+}
+
+function sendEmail() {
+  const q = currentQuote || gatherQuote();
+  const subject = encodeURIComponent('Penawaran ' + q.no + ' - ' + (q.subject || ''));
+  const body = encodeURIComponent(buildMessage().replace(/\*/g,''));
+  const to = q.client.email || '';
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+}
+
+function sendWhatsApp() {
+  const q = currentQuote || gatherQuote();
+  let phone = (q.client.phone || '').replace(/[^0-9]/g,'');
+  if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+  const text = encodeURIComponent(buildMessage());
+  window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+}
+
+// ============ HISTORY ============
+function renderHistory() {
+  const hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+  const el = document.getElementById('historyList');
+  if (!hist.length) { el.innerHTML = '<div class="empty">Belum ada penawaran tersimpan.</div>'; return; }
+  el.innerHTML = hist.map((h, i) => `
+    <div class="history-item">
+      <div class="info"><b>${esc(h.no)}</b> — ${esc(h.subject)||'(tanpa perihal)'}<br>
+        <span style="color:#888">${esc(h.client.name)||'-'} · ${esc(h.date)}</span></div>
+      <div class="actions">
+        <button class="btn-ghost btn-sm" onclick="loadHistory(${i})">Buka</button>
+        <button class="btn-danger btn-sm" onclick="deleteHistory(${i})">Hapus</button>
+      </div>
+    </div>`).join('');
+}
+function loadHistory(i) {
+  const hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+  const h = hist[i]; if (!h) return;
+  document.getElementById('quoNo').value = h.no;
+  document.getElementById('quoDate').value = h.date;
+  document.getElementById('quoValid').value = h.valid;
+  document.getElementById('quoSubject').value = h.subject || '';
+  document.getElementById('currency').value = h.currency || 'IDR';
+  document.getElementById('discount').value = h.discount || 0;
+  document.getElementById('taxRate').value = h.taxRate ?? 11;
+  document.getElementById('notes').value = h.notes || '';
+  document.getElementById('clName').value = h.client.name || '';
+  document.getElementById('clCompany').value = h.client.company || '';
+  document.getElementById('clEmail').value = h.client.email || '';
+  document.getElementById('clPhone').value = h.client.phone || '';
+  document.getElementById('clAddress').value = h.client.address || '';
+  document.getElementById('itemBody').innerHTML = '';
+  (h.items.length ? h.items : [{}]).forEach(it => addItem(it.desc, it.qty, it.price));
+  recalc();
+  switchTab('form');
+}
+function deleteHistory(i) {
+  if (!confirm('Hapus penawaran ini?')) return;
+  const hist = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+  hist.splice(i,1);
+  localStorage.setItem(LS_HIST, JSON.stringify(hist));
+  renderHistory();
+}
+
+// ============ SETTINGS ============
+function loadSettingsToForm() {
+  const co = JSON.parse(localStorage.getItem(LS_CO) || '{}');
+  document.getElementById('sCoName').value = co.name || '';
+  document.getElementById('sCoPhone').value = co.phone || '';
+  document.getElementById('sCoEmail').value = co.email || '';
+  document.getElementById('sCoAddress').value = co.address || '';
+  if (co.logo) document.getElementById('sLogoHint').textContent = 'Logo tersimpan';
+  document.getElementById('sCoLogo').addEventListener('change', e => readLogo(e, 'sLogoHint'));
+}
+function saveSettings() {
+  const co = {
+    name: document.getElementById('sCoName').value,
+    phone: document.getElementById('sCoPhone').value,
+    email: document.getElementById('sCoEmail').value,
+    address: document.getElementById('sCoAddress').value,
+    logo: logoData
+  };
+  localStorage.setItem(LS_CO, JSON.stringify(co));
+  document.getElementById('coName').value = co.name;
+  document.getElementById('coPhone').value = co.phone;
+  document.getElementById('coEmail').value = co.email;
+  document.getElementById('coAddress').value = co.address;
+  document.getElementById('headerCompany').textContent = co.name || 'PT XYZ';
+  alert('Data perusahaan tersimpan.');
+}
+function readLogo(e, hintId) {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 200000) { alert('Logo maksimal 200KB.'); e.target.value = ''; return; }
+  const r = new FileReader();
+  r.onload = ev => { logoData = ev.target.result; document.getElementById(hintId).textContent = 'Logo siap dipakai'; };
+  r.readAsDataURL(f);
+}
+function resetAll() {
+  if (!confirm('Hapus semua data (perusahaan + riwayat) dari browser ini?')) return;
+  localStorage.removeItem(LS_CO); localStorage.removeItem(LS_HIST);
+  location.reload();
+}
+</script>
+</body>
+</html>
